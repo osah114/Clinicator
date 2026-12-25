@@ -13,7 +13,7 @@
 html,body{margin:0;height:100%;background:#0a2e23;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:Inter,Arial,sans-serif;color:#fff}
 .abs{position:absolute}
-.bx{background:#0f3d2f;border:1px solid #1f5a46;border-radius:12px;padding:14px 18px}.bx h3{margin:0 0 10px;font-size:18px;line-height:22px;color:#eef6f1;display:flex;align-items:center;gap:10px}.bx h3 i{font-style:normal;font-size:12px;font-weight:700;color:#3d2f05;background:#e0b520;border-radius:10px;padding:2px 8px}.nt{font-size:17px;line-height:24px;color:#f7ebb5;padding-left:14px;border-left:3px solid #e0b520;margin:4px 0}.ph{font-size:15px;color:#7fa596}.np{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.np div{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:20px;color:#cfe8dc;border-bottom:1px dashed #1f5a46;padding:3px 0}.np b{color:#eef6f1;font-weight:600}.np span{color:#7fa596}
+.bx{background:#0f3d2f;border:1px solid #1f5a46;border-radius:12px;padding:10px 18px}.bx h3{margin:0 0 6px;font-size:18px;line-height:22px;color:#eef6f1;display:flex;align-items:center;gap:10px}.bx h3 i{font-style:normal;font-size:12px;font-weight:700;color:#3d2f05;background:#e0b520;border-radius:10px;padding:2px 8px}.nt{font-size:17px;line-height:24px;color:#f7ebb5;padding-left:14px;border-left:3px solid #e0b520;margin:4px 0}.ph{font-size:15px;color:#7fa596}.np{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.np div{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:19px;color:#cfe8dc;border-bottom:1px dashed #1f5a46;padding:2px 0}.np b{color:#eef6f1;font-weight:600}.np span{color:#7fa596}
 .hall{position:absolute;background-color:#174f3c;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 10px 22px rgba(0,0,0,.28);border-radius:4px}
 .room{position:absolute;border-radius:8px;transform:translateY(-3px);display:flex;flex-direction:row;gap:7px;align-items:center;justify-content:center;text-align:center;padding:0 3px;line-height:15px;border:1px solid;white-space:nowrap;overflow:hidden}
 .room b{font-size:17px}.room span{font-size:14px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;background:#0a2e23;overflow:hidden}
 <div class="cards" id="cards"></div>
 <div id="free" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"></div>
 <div id="noroom" style="font-size:18px;line-height:24px;font-weight:700;color:#ffb59c"></div>
-<div id="else" style="font-size:15px;line-height:21px;color:#9cc2b1"></div><div id="board" style="margin-top:22px;display:flex;flex-direction:column;gap:18px"></div>
+<div id="else" style="font-size:15px;line-height:21px;color:#9cc2b1"></div><div id="board" style="margin-top:14px;display:flex;flex-direction:column;gap:12px"></div>
 </div>
 </div>
 <script>
@@ -125,7 +125,7 @@ function render(){
  document.getElementById('cards').innerHTML=Object.entries(T).filter(([c,v])=>v.room).sort((a,b)=>+a[1].room-+b[1].room).map(([c,v])=>`<div class="card"><div class="num">${esc(v.room)}</div><div><b>${esc((S.a[v.room]&&S.a[v.room].l)||dr(c))}</b>${v.res.length?'<span>'+esc(v.res.join('  ·  '))+'</span>':''}</div></div>`).join('');
  document.getElementById('free').innerHTML=S.f&&S.f.length?'<b style="font-size:18px;margin-right:6px">Free rooms</b>'+S.f.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'';
  document.getElementById('noroom').textContent=S.n&&S.n.length?'Needs a room (all rooms full, room 23 in use by Amal): '+S.n.map(x=>short(x[0])+' with '+dr(x[1])).join(' · '):'';
- renderBoard(S);{const G={};(S.e||[]).forEach(e=>(G[e[1]]=G[e[1]]||[]).push(short(e[0])));const ks=Object.keys(G);document.getElementById('else').innerHTML=ks.length?'<div style="font-size:15px;font-weight:700;color:#9cc2b1;margin-bottom:6px">Off this floor</div>'+ks.map(k=>'<span class="tg"><b>'+esc(k)+'</b>'+G[k].map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>').join(''):''}
+ renderBoard(S,sel);{const G={};(S.e||[]).forEach(e=>(G[e[1]]=G[e[1]]||[]).push(short(e[0])));const ks=Object.keys(G);document.getElementById('else').innerHTML=ks.length?'<div style="font-size:15px;font-weight:700;color:#9cc2b1;margin-bottom:6px">Off this floor</div>'+ks.map(k=>'<span class="tg"><b>'+esc(k)+'</b>'+G[k].map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>').join(''):''}
  if(PHONE){const ds=document.getElementById('dsel'),iso=n.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),opts=[];
   Object.keys(DAYS).sort().filter(d=>d>=iso).forEach(d=>['AM','PM'].forEach(s=>{if(DAYS[d][s])opts.push([d+'|'+s,new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})+' · '+s])}));
   const key=opts.map(o=>o[0]).join();if(ds.dataset.k!==key){ds.dataset.k=key;ds.innerHTML='<option value="">Now / next</option>'+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}
@@ -141,19 +141,20 @@ document.getElementById('dsel').addEventListener('change',e=>{PICK=e.target.valu
 document.getElementById('mesel').addEventListener('change',e=>{ME=e.target.value;try{localStorage.setItem('fmd_me',ME)}catch(x){}render()});
 render();setInterval(render,30000);
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64e=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
-let ENC=null;var BOARD={notices:[],interns:['Intern X','Intern Y','Intern Z'],nurses:[]};
-function renderBoard(S){const el=document.getElementById('board');if(!el||!BOARD)return;
+let ENC=null;var BOARD={notices:[],interns:{},nurses:[]};
+function renderBoard(S,sel){const el=document.getElementById('board');if(!el||!BOARD)return;
  const notes=(BOARD.notices||[]).length?BOARD.notices.map(x=>'<div class="nt">'+esc(x)+'</div>').join(''):'<div class="ph">No notices today</div>';
- const ints=(BOARD.interns||[]).map(x=>'<span>'+esc(x)+'</span>').join('');
+ const IL=sel&&BOARD.interns&&BOARD.interns[sel.d]&&Array.isArray(BOARD.interns[sel.d][sel.s])?BOARD.interns[sel.d][sel.s].filter(x=>Array.isArray(x)&&x[0]):[];
+ const ints=IL.length?'<div class="np">'+IL.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+esc(x[1]||'')+'</span></div>').join('')+'</div>':'<div class="ph">No interns this session</div>';
  const cons=S?[...new Set(Object.values(S.a||{}).filter(a=>a.t==='c'&&a.k!=='np').map(a=>a.c[0]))].sort():[];
  const pair=Object.fromEntries((BOARD.nurses||[]).map(x=>[x.with,x.name]));
  const nurses=cons.length?'<div class="np">'+cons.map(c=>'<div><b>'+esc(dr(c))+'</b><span>'+esc(pair[c]||'Nurse —')+'</span></div>').join('')+'</div>':'<div class="ph">No consultants this session</div>';
  el.innerHTML='<div class="bx"><h3>Notices</h3>'+notes+'</div>'
-  +'<div class="bx"><h3>Interns on the floor <i>Provisional</i></h3><div class="tg">'+ints+'</div></div>'
+  +'<div class="bx"><h3>Interns on the floor'+(IL.length?' <i>'+IL.length+'</i>':'')+'</h3>'+ints+'</div>'
   +'<div class="bx"><h3>Nurses with consultants <i>Coming soon</i></h3>'+nurses+'</div>'}
 
 async function decryptWith(key){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(ENC.iv)},key,b64d(ENC.ct));const j=JSON.parse(new TextDecoder().decode(pt));
- DAYS=j.days||{};if(j.lv)LV=j.lv;if(Array.isArray(j.full))FULL=j.full;if(j.updated)UPD=new Date(j.updated);render()}
+ DAYS=j.days||{};BOARD.interns=j.interns||{};BOARD.notices=Array.isArray(j.notices)?j.notices:[];if(j.lv)LV=j.lv;if(Array.isArray(j.full))FULL=j.full;if(j.updated)UPD=new Date(j.updated);render()}
 function showLock(msg){const L=document.getElementById('lock');L.style.display='flex';document.getElementById('lockmsg').textContent=msg||'';setTimeout(()=>document.getElementById('pw').focus(),50)}
 async function loadFile(){
  if(!window.crypto||!crypto.subtle){showLock('Please open this page with https://');return}
