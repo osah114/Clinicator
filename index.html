@@ -81,9 +81,9 @@ const sx=PHONE?0.64:1.36,sy=PHONE?1.0:1.03,ox=PHONE?20:40,oy=PHONE?250:96,X=x=>M
 const order=['32','30','25','24','22','21','19','17','15','13','12'];
 const OV={'33':[456,46,130,48],'34':[316,46,130,48]};order.forEach((r,i)=>OV[r]=[540,Math.round(150+i*52.4),116,40]);
 const RR=R.map(r=>{const id=r[9]||r[0],o=OV[id];const q=r.slice();if(o){q[1]=o[0];q[2]=o[1];q[3]=o[2];q[4]=o[3]}if(q[4]===40){q[2]+=3;q[4]=34}return q});
-const halls=[[140,100,38,660],[502,100,38,660],[140,100,400,40],[140,720,400,40],[320,760,40,190],[10,100,130,60],[10,252,130,26]];
+const halls=[[140,100,38,660],[502,100,38,660],[140,100,400,40],[140,720,400,40],[320,760,40,190]];
 let base=halls.map(([x,y,w,h])=>`<div class="hall" style="left:${X(x)}px;top:${Y(y)}px;width:${X(x+w)-X(x)}px;height:${L(h)}px"></div>`).join('');
-for(const[y,eh]of[[100,60],[252,26]])base+=`<div class="abs" style="left:${X(4)}px;top:${Y(y)}px;width:6px;height:${L(eh)}px;background:#ff7a4d"></div><div class="abs" style="left:${X(24)}px;top:${Y(y)}px;width:${X(134)-X(24)}px;height:${L(eh)}px;font-size:${eh>30?13:11}px;line-height:${L(eh)}px;font-weight:700;color:#ffb59c;text-align:center">EXIT</div>`;
+for(const[y,eh]of[[100,60],[252,26]])base+=`<div class="abs" style="left:${X(4)}px;top:${Y(y)}px;width:6px;height:${L(eh)}px;background:#ff7a4d;border-radius:3px"></div><div class="abs" style="left:${X(14)}px;top:${Y(y)}px;width:${X(132)-X(14)}px;height:${L(eh)}px;border-radius:6px;background:rgba(255,122,77,.10);border:1px dashed rgba(255,122,77,.55);box-sizing:border-box;font-size:${eh>30?13:11}px;line-height:${L(eh)}px;font-weight:700;color:#ffb59c;text-align:center">EXIT</div>`;
 base+=`<div class="abs" style="left:${X(340)-70}px;top:${Y(956)}px;width:140px;height:30px;border-radius:15px;background:#fff;color:#0a2e23;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">Main entrance</div>`;
 let DAYS={},LV={},FULL=[],UPD=null,CHG={},CUR=null;
 const shade=(h,f)=>{if(!/^#[0-9a-f]{6}$/i.test(h))return h;const n=parseInt(h.slice(1),16),c=v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0');return '#'+c(n>>16)+c(n>>8&255)+c(n&255)},DEP=PHONE?3:6;
