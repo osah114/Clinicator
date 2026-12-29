@@ -88,7 +88,7 @@ base+=`<div class="abs" style="left:${X(340)-70}px;top:${Y(956)}px;width:140px;h
 let DAYS={},LV={},FULL=[],UPD=null,CHG={},CUR=null;
 const shade=(h,f)=>{if(!/^#[0-9a-f]{6}$/i.test(h))return h;const n=parseInt(h.slice(1),16),c=v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0');return '#'+c(n>>16)+c(n>>8&255)+c(n&255)},DEP=PHONE?3:6;
 const C={free:['#e0b520','#3d2f05'],busy:['#f7ebb5','#6b5410'],res:['#ddf1e6','#0d3b2e'],neu:['transparent','#7fa596'],ns:['#d9c8f5','#3b2470']};
-const dr=c=>/^(Sport|Pain)$/.test(c)?c:'Dr. '+c,short=x=>{const w=String(x).trim().split(/\s+/);return 'Dr. '+(FULL.includes(x)?(PHONE&&w.length>1?w[0]+' '+w[w.length-1][0]+'.':String(x).trim()):w[0])};
+const dr=c=>/^(Sport|Pain)$/.test(c)?c:'Dr. '+c,fk=x=>String(x).trim().split(/\s+/)[0].toLowerCase().replace(/(.)\1/g,'$1').replace(/h$/,'').replace(/ou/g,'u').replace(/ee/g,'i'),SIMC={lv:null,s:new Set()},sim=()=>{if(SIMC.lv===LV)return SIMC.s;const g={};Object.keys(LV).forEach(n=>(g[fk(n)]=g[fk(n)]||[]).push(n));SIMC.lv=LV;SIMC.s=new Set(Object.values(g).filter(v=>v.length>1).flat());return SIMC.s},lvT=v=>v==='Rotator'?'Rot.':v,simShort=x=>{const w=String(x).trim().split(/\s+/),s=w[w.length-1];if(w.length<2)return w[0];const oth=[...sim()].filter(y=>y!==x&&fk(y)===fk(x)).map(y=>{const v=String(y).trim().split(/\s+/);return v[v.length-1].toLowerCase()});let L=4;while(L<s.length&&oth.some(z=>z.startsWith(s.slice(0,L).toLowerCase())))L++;return w[0]+' '+(L>=s.length-1?s:s.slice(0,L)+'.')},short=x=>{const w=String(x).trim().split(/\s+/);return 'Dr. '+(sim().has(x)?simShort(x):FULL.includes(x)?(PHONE&&w.length>1?w[0]+' '+w[w.length-1][0]+'.':String(x).trim()):w[0])};
 function pick(){const ds=Object.keys(DAYS).sort(),n=new Date(),iso=n.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
  if(PHONE&&PICK){const[d,s]=PICK.split('|');if(DAYS[d]&&DAYS[d][s])return{d,s,live:false,chosen:true};PICK=''}
  const h=+n.toLocaleString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',hour12:false})+(+n.toLocaleString('en-GB',{timeZone:'Asia/Riyadh',minute:'2-digit'}))/60;
@@ -106,8 +106,8 @@ function render(){
  document.getElementById('upd').textContent=UPD?'Updated '+(UPD.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'})===n.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'})?'':UPD.toLocaleDateString('en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'short'})+', ')+UPD.toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'}):'';
  let h=base;
  for(const r of RR){const id=r[9]||r[0],a=S.a[id];let k='neu',l1=r[0],l2=r[5]||'';
-  if(a&&a.t==='r'){k='res';l1=r[0]+(PHONE&&LV[a.r[0]]?' · '+LV[a.r[0]]:'');l2=short(a.r[0])}
-  else if(a&&a.l==='Pain clinic'&&(a.r||[]).length){k='res';if(PHONE&&a.r.length===1&&LV[a.r[0]])l1=r[0]+' · '+LV[a.r[0]];l2=a.r.length===1?short(a.r[0]):a.r.map(x=>'Dr. '+String(x).trim().split(/\s+/)[0]).join(' / ')}
+  if(a&&a.t==='r'){k='res';l1=r[0]+(PHONE&&LV[a.r[0]]?' · '+lvT(LV[a.r[0]]):'');l2=short(a.r[0])}
+  else if(a&&a.l==='Pain clinic'&&(a.r||[]).length){k='res';if(PHONE&&a.r.length===1&&LV[a.r[0]])l1=r[0]+' · '+lvT(LV[a.r[0]]);l2=a.r.length===1?short(a.r[0]):a.r.map(x=>'Dr. '+String(x).trim().split(/\s+/)[0]).join(' / ')}
   else if(a){k='busy';l2=(a.l||dr(a.c[0]))+(a.k==='virt'?' (V)':'')}
   else if(sel&&(r[6]==='c'||(S.f||[]).indexOf(id)>=0)){k='free';l2='Free'}
   const mine=PHONE&&ME&&a&&(a.r||[]).includes(ME),chg=sel&&CHG[sel.d+sel.s+id]&&Date.now()-CHG[sel.d+sel.s+id]<15*60e3;
@@ -120,8 +120,8 @@ function render(){
  if(PHONE)document.querySelectorAll('#map .room').forEach(r=>{const sp=r.querySelector('span');let f=12;while(sp&&f>7&&sp.scrollWidth>r.clientWidth-4){f-=.5;sp.style.fontSize=f+'px';sp.style.lineHeight=(f+2)+'px'}});
  const T={};
  for(const[rm,a]of Object.entries(S.a)){const c=a.c[0];T[c]=T[c]||{room:'',res:[]};
-  if(a.t==='r')T[c].res.push(short(a.r[0])+' ('+(LV[a.r[0]]||'')+') → '+rm);
-  else{T[c].room=a.t==='c'?rm:(T[c].room||rm);(a.r||[]).forEach(x=>T[c].res.push(short(x)+' ('+(LV[x]||'')+') → '+rm))}}
+  if(a.t==='r')T[c].res.push(short(a.r[0])+' ('+(lvT(LV[a.r[0]])||'')+') → '+rm);
+  else{T[c].room=a.t==='c'?rm:(T[c].room||rm);(a.r||[]).forEach(x=>T[c].res.push(short(x)+' ('+(lvT(LV[x])||'')+') → '+rm))}}
  document.getElementById('cards').innerHTML=Object.entries(T).filter(([c,v])=>v.room).sort((a,b)=>+a[1].room-+b[1].room).map(([c,v])=>`<div class="card"><div class="num">${esc(v.room)}</div><div><b>${esc((S.a[v.room]&&S.a[v.room].l)||dr(c))}</b>${v.res.length?'<span>'+esc(v.res.join('  ·  '))+'</span>':''}</div></div>`).join('');
  document.getElementById('free').innerHTML=S.f&&S.f.length?'<b style="font-size:18px;margin-right:6px">Free rooms</b>'+S.f.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'';
  document.getElementById('noroom').textContent=S.n&&S.n.length?'Needs a room (all rooms full, room 23 in use by Amal): '+S.n.map(x=>short(x[0])+' with '+dr(x[1])).join(' · '):'';
@@ -130,8 +130,8 @@ function render(){
   Object.keys(DAYS).sort().filter(d=>d>=iso).forEach(d=>['AM','PM'].forEach(s=>{if(DAYS[d][s])opts.push([d+'|'+s,new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})+' · '+s])}));
   const key=opts.map(o=>o[0]).join();if(ds.dataset.k!==key){ds.dataset.k=key;ds.innerHTML='<option value="">Now / next</option>'+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}
   ds.value=PICK;
-  const sel=document.getElementById('mesel'),lvOf=n=>LV[n]==='Rotator'?'R3':LV[n],ORD={R1:1,R2:2,R3:3},names=Object.keys(LV).sort((a,b)=>((ORD[lvOf(a)]||9)-(ORD[lvOf(b)]||9))||a.localeCompare(b));
-  if(sel.options.length!==names.length+1){sel.innerHTML='<option value="">Find my room: choose your name</option>'+['R1','R2','R3',''].map(g=>{const ns=names.filter(n=>g?lvOf(n)===g:!ORD[lvOf(n)]);return ns.length?`<optgroup label="${g||'Other'}">`+ns.map(n=>`<option value="${esc(n)}">${esc(short(n))} (${esc(lvOf(n)||'')})</option>`).join('')+'</optgroup>':''}).join('');}
+  const sel=document.getElementById('mesel'),lvOf=n=>LV[n],ORD={R1:1,R2:2,R3:3,Rotator:4},names=Object.keys(LV).sort((a,b)=>((ORD[lvOf(a)]||9)-(ORD[lvOf(b)]||9))||a.localeCompare(b));
+  if(sel.options.length!==names.length+1){sel.innerHTML='<option value="">Find my room: choose your name</option>'+['R1','R2','R3','Rotator',''].map(g=>{const ns=names.filter(n=>g?lvOf(n)===g:!ORD[lvOf(n)]);return ns.length?`<optgroup label="${g==='Rotator'?'Rotators':(g||'Other')}">`+ns.map(n=>`<option value="${esc(n)}">${esc(short(n))} (${esc(lvOf(n)||'')})</option>`).join('')+'</optgroup>':''}).join('');}
   sel.value=ME;let info='';
   if(ME&&sel){const rm=Object.entries(S.a).find(([r,a])=>(a.r||[]).includes(ME)),off=(S.e||[]).find(e=>e[0]===ME);
    info=rm?'Your room: '+rm[0]+' with '+(rm[1].l||dr(rm[1].c[0])):off?'Off the floor: '+off[1]:(S.n||[]).some(x=>x[0]===ME)?'No room assigned yet':'No clinic for you this session'}
